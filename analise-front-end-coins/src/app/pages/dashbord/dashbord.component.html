@@ -1,0 +1,111 @@
+<div class="dashboard-wrapper">
+  <!-- Loading feedback seguro -->
+  <div class="loader-overlay" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Sincronizando dados com a Blockchain local...</p>
+  </div>
+
+  <div class="dashboard-grid" *ngIf="!loading">
+    
+    <!-- COLUNA ESQUERDA -->
+    <div class="dashboard-column">
+      <!-- BLOCO 1: Visão Geral do Mercado Global -->
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h3>📊 Visão Geral do Mercado Global</h3>
+        </div>
+        <div class="card-content global-metrics">
+          <div class="metric-row">
+            <span>Capitalização de Mercado:</span>
+            <!-- Pipe currency formata grandes números automaticamente se configurado ou exibe o valor retornado -->
+            <strong>{{ globalData?.data?.total_market_cap?.usd | currency:'USD':'symbol':'1.0-0' }}</strong>
+          </div>
+          <div class="metric-row">
+            <span>Volume 24h:</span>
+            <strong>{{ globalData?.data?.total_volume?.usd | currency:'USD':'symbol':'1.0-0' }}</strong>
+          </div>
+          <div class="dominance-section">
+            <span class="label">Dominância de Mercado:</span>
+            <div class="progress-bar-container">
+              <!-- Largura dinâmica baseada na porcentagem real -->
+              <div class="progress-bar btc" [style.width.%]="globalData?.data?.market_cap_percentage?.btc">
+                BTC {{ globalData?.data?.market_cap_percentage?.btc | number:'1.0-1' }}%
+              </div>
+              <div class="progress-bar eth" [style.width.%]="globalData?.data?.market_cap_percentage?.eth">
+                ETH {{ globalData?.data?.market_cap_percentage?.eth | number:'1.0-1' }}%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 2: Gráfico Analítico de Linha (Bitcoin) -->
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h3>📈 Histórico de Preço Recente (BTC)</h3>
+        </div>
+        <div class="card-content chart-container">
+          <div class="custom-sparkline">
+            <div 
+              *ngFor="let point of chartData" 
+              class="chart-bar" 
+              [style.height.%]="getChartHeight(point[1])"
+              [title]="point[1] | currency:'USD'">
+            </div>
+          </div>
+          <div class="chart-footer">
+            <span>Últimos 7 dias de variação temporal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA -->
+    <div class="dashboard-column">
+      <!-- BLOCO 3: Top Gainers & Losers -->
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h3>⚡ Maiores Movimentações (24h)</h3>
+        </div>
+        <div class="card-content split-lists">
+          <div class="list-container gainers">
+            <span class="list-title text-green">▲ Altas</span>
+            <!-- Loop real baseado no backend: top_gainers -->
+            <div class="list-item" *ngFor="let coin of topMovers?.top_gainers">
+              <span>{{ coin.symbol | uppercase }}</span> 
+              <span class="badge status-up">+{{ coin.price_change_percentage_24h | number:'1.2-2' }}%</span>
+            </div>
+          </div>
+          <div class="list-container losers">
+            <span class="list-title text-red">▼ Baixas</span>
+            <!-- Loop real baseado no backend: top_losers -->
+            <div class="list-item" *ngFor="let coin of topMovers?.top_losers">
+              <span>{{ coin.symbol | uppercase }}</span> 
+              <span class="badge status-down">{{ coin.price_change_percentage_24h | number:'1.2-2' }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h3>🔥 Tendências da Comunidade (Trending)</h3>
+        </div>
+        <div class="card-content trending-list">
+          <div class="trending-item" *ngFor="let coin of trendingCoins; let i = index">
+            <span class="rank">#{{ i + 1 }}</span>
+            <span class="name">{{ coin.item?.name }} ({{ coin.item?.symbol }})</span>
+            <span class="market-rank" *ngIf="coin.item?.market_cap_rank">Rank #{{ coin.item?.market_cap_rank }}</span>
+          </div>
+          
+          <!-- Mantido apenas se a API falhar em trazer dados -->
+          <div class="trending-item" *ngIf="trendingCoins.length === 0">
+            <span class="rank">-</span>
+            <span class="name">Sem dados de trending</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

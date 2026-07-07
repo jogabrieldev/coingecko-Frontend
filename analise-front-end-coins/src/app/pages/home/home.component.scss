@@ -1,0 +1,235 @@
+// Variáveis de Cor de Cripto
+$bg-dark: #0b0e14;
+$bg-card: #151a24;
+$primary-neon: #7f56da;
+$primary-glow: rgba(127, 86, 218, 0.4);
+$text-main: #ffffff;
+$text-muted: #848e9c;
+$green-up: #0ecb81;
+$red-down: #f6465d;
+
+
+.crypto-home {
+  background-color: $bg-dark;
+  color: $text-main;
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.hero-section {
+  padding: 80px 0 60px;
+  
+  .hero-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px;
+    align-items: center;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .badge {
+    background: rgba($primary-neon, 0.15);
+    color: lighten($primary-neon, 15%);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 20px;
+    border: 1px solid rgba($primary-neon, 0.3);
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, #b2a1df 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    @media (min-width: 992px) {
+      font-size: 3.5rem;
+    }
+  }
+
+  p {
+    color: $text-muted;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+}
+
+.btn-primary {
+  background-color: $primary-neon;
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px $primary-glow;
+
+  &:hover {
+    background-color: lighten($primary-neon, 5%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba($primary-neon, 0.6);
+  }
+
+  svg {
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+.hero-visual {
+  display: flex;
+  justify-content: center;
+
+  .crypto-card-preview {
+    position: relative;
+    background: $bg-card;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    
+    .card-glow {
+      position: absolute;
+      top: -10%;
+      left: -10%;
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(circle, $primary-glow 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card-header, .card-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+
+      .coin-icon {
+        background: #f3ba2f;
+        color: black;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      h3 { margin: 0; font-size: 18px; }
+      small { color: $text-muted; }
+    }
+
+    .card-body {
+      h2 { font-size: 28px; margin: 0 0 8px 0; font-weight: 700; letter-spacing: -0.5px; }
+    }
+  }
+}
+
+// Tabela/Grid de Moedas Rápidas
+.stats-section {
+  padding: 40px 0;
+
+  .grid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: $bg-card;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    h3 { margin: 0; font-size: 16px; color: $text-muted; }
+    .price { font-size: 20px; font-weight: 700; margin: 0; }
+  }
+}
+
+// Seção de Funcionalidades
+.features-section {
+  padding: 60px 0 100px;
+
+  .section-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 48px;
+    font-weight: 700;
+  }
+
+  .grid-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+  }
+
+  .feature-item {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 32px;
+    border-radius: 16px;
+    text-align: center;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: translateY(-5px);
+      border-color: rgba($primary-neon, 0.4);
+    }
+
+    .icon-wrapper {
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    h3 { font-size: 20px; margin-bottom: 12px; }
+    p { color: $text-muted; font-size: 15px; line-height: 1.5; margin: 0; }
+  }
+}
+
+// Indicadores de Tendência Globais
+.trend {
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 4px;
+  
+  &.positive { color: $green-up; }
+  &.negative { color: $red-down; }
+}
