@@ -1,44 +1,28 @@
-# 📊 Crypto Dashboard Frontend
+# 📊 CoinGecko Frontend
 
-Frontend da aplicação **Crypto Dashboard**, desenvolvido em **Angular**, responsável pela visualização e análise de dados do mercado de criptomoedas através de um dashboard interativo.
+Frontend da aplicação **CoinGecko Dashboard**, desenvolvido em **Angular**, responsável por consumir uma API própria e apresentar informações do mercado de criptomoedas de forma simples e organizada.
 
-O objetivo do projeto é fornecer uma visão consolidada do mercado, permitindo que investidores acompanhem indicadores relevantes para tomada de decisão, sem consumir diretamente APIs externas.
-
-> **Este projeto consome exclusivamente a API desenvolvida no backend**, responsável por aplicar cache, regras de negócio e integração com a CoinGecko API.
+O projeto faz parte de um estudo de arquitetura Full Stack, onde toda comunicação com a CoinGecko é realizada pelo backend, deixando o frontend responsável apenas pela apresentação dos dados.
 
 ---
 
 # Preview
 
-> Adicione aqui uma imagem ou GIF do dashboard.
-
-```
-/assets/dashboard-preview.png
-```
+> Em desenvolvimento.
 
 ---
 
 # Objetivo
 
-Grande parte das aplicações de criptomoedas apresenta apenas o preço dos ativos.
+Este projeto tem como objetivo construir um dashboard para visualização de dados do mercado de criptomoedas utilizando Angular.
 
-Este projeto busca fornecer mais contexto ao usuário através de indicadores de mercado como:
+A proposta é aplicar boas práticas de desenvolvimento frontend, como:
 
-- Market Cap Global
-- Volume negociado nas últimas 24 horas
-- Dominância de Bitcoin e Ethereum
-- Histórico de preços
-- Maiores altas e quedas
-- Ativos em tendência de busca
-- Visualização simplificada do mercado
-
-O frontend foi desenvolvido priorizando:
-
-- experiência do usuário (UX)
-- interface moderna (UI)
-- desempenho
-- componentização
-- fácil manutenção
+- Componentização
+- Organização por páginas e serviços
+- Consumo de APIs REST
+- Arquitetura escalável
+- Separação entre frontend e backend
 
 ---
 
@@ -46,88 +30,65 @@ O frontend foi desenvolvido priorizando:
 
 - Angular
 - TypeScript
-- RxJS
 - SCSS
 - Angular Router
 - HttpClient
-- SVG (gráficos)
+- RxJS
 - Standalone Components
+
+---
+
+# Estrutura do projeto
+
+```
+src
+│
+├── app
+│   ├── pages
+│   │   ├── dashboard
+│   │   └── home
+│   │
+│   ├── services
+│   │   └── crypto.service.ts
+│   │
+│   ├── app.component.*
+│   ├── app.routes.ts
+│   └── app.config.ts
+│
+├── styles.scss
+├── main.ts
+└── index.html
+```
 
 ---
 
 # Arquitetura
 
-A aplicação foi organizada utilizando uma arquitetura baseada em componentes e serviços.
+O projeto utiliza uma organização simples baseada em:
 
-```
-src
-│
-├── components
-│
-├── pages
-│
-├── services
-│
-├── interfaces
-│
-├── assets
-│
-└── app.routes.ts
-```
+- **Pages** para telas da aplicação
+- **Services** para comunicação com a API
+- **Standalone Components** do Angular
 
-A comunicação com o backend é centralizada através do serviço:
+Toda comunicação HTTP é centralizada no:
 
 ```
 CryptoService
 ```
 
-responsável por consumir todos os endpoints da API.
+facilitando manutenção e reutilização do código.
 
 ---
 
-# Funcionalidades
+# Funcionalidades atuais
 
-## Dashboard
+Atualmente o projeto possui:
 
-Exibe informações consolidadas sobre o mercado.
-
-### Mercado Global
-
-- Market Cap
-- Volume 24h
-- Dominância BTC
-- Dominância ETH
-
----
-
-### Histórico do Bitcoin
-
-Gráfico SVG desenvolvido manualmente utilizando os dados históricos retornados pela API.
-
-Permite visualizar:
-
-- tendência
-- direção do mercado
-- comportamento do preço
-
----
-
-### Top Movers
-
-Lista das moedas com maiores:
-
-- altas
-- quedas
-
-nas últimas 24 horas.
-
----
-
-### Trending
-
-Lista das criptomoedas mais pesquisadas na CoinGecko.
-
-Este indicador representa interesse da comunidade e **não deve ser interpretado como recomendação de investimento**.
+- Estrutura inicial do Dashboard
+- Configuração de rotas
+- Serviço para consumo da API
+- Organização em páginas
+- Estilização utilizando SCSS
 
 ---
 
@@ -135,64 +96,26 @@ Este indicador representa interesse da comunidade e **não deve ser interpretado
 
 O frontend não realiza chamadas diretamente para a CoinGecko.
 
-Toda comunicação acontece através da API desenvolvida no backend.
-
-Fluxo:
+Fluxo da aplicação:
 
 ```
 Angular
 
 ↓
 
-Crypto API (Node.js)
+API Node.js
 
 ↓
 
 CoinGecko API
 ```
 
-Essa abordagem permite:
+Essa arquitetura permite:
 
-- cache
-- desacoplamento
-- segurança
-- regras de negócio centralizadas
-
----
-
-# Consumo de dados
-
-Durante a inicialização do dashboard são realizadas chamadas concorrentes utilizando **forkJoin**.
-
-Endpoints utilizados:
-
-```
-GET /market/global
-
-GET /market/top-movers
-
-GET /market/trending
-
-GET /coins/:id/chart
-```
-
-Caso algum endpoint falhe, os demais continuam funcionando normalmente.
-
----
-
-# Interface
-
-O projeto foi desenvolvido utilizando um tema escuro inspirado em plataformas financeiras.
-
-Características:
-
-- Layout responsivo
-- Grid 2x2
-- Cards informativos
-- Gráficos SVG
-- Feedback visual para carregamento
-- Tratamento de erros de comunicação
-- Componentização
+- Centralização das regras de negócio
+- Cache no backend
+- Maior segurança
+- Facilidade de manutenção
 
 ---
 
@@ -201,13 +124,13 @@ Características:
 Clone o projeto
 
 ```bash
-git clone https://github.com/seu-usuario/crypto-dashboard-frontend.git
+git clone https://github.com/jogabrieldev/coingecko-Frontend
 ```
 
 Entre na pasta
 
 ```bash
-cd crypto-dashboard-frontend
+cd coingecko-frontend
 ```
 
 Instale as dependências
@@ -216,13 +139,13 @@ Instale as dependências
 npm install
 ```
 
-Execute
+Execute a aplicação
 
 ```bash
 ng serve
 ```
 
-Aplicação disponível em
+A aplicação estará disponível em:
 
 ```
 http://localhost:4200
@@ -232,61 +155,44 @@ http://localhost:4200
 
 # Backend
 
-Este projeto depende da API desenvolvida separadamente.
+Este frontend depende da API desenvolvida separadamente.
 
-Repositório:
+Ela é responsável por:
 
-```
-https://github.com/seu-usuario/crypto-dashboard-backend
-```
+- Consumir a CoinGecko API
+- Aplicar cache
+- Disponibilizar endpoints para o frontend
 
 ---
 
-# Próximas funcionalidades
+# Roadmap
 
-- Login
-- Cadastro de usuários
-- Portfólio personalizado
-- Comparação entre ativos
-- Indicadores técnicos
-- Alertas de preço
-- Favoritos
-- Histórico do portfólio
-- Dashboard personalizável
+Funcionalidades planejadas:
+
+- Dashboard completo
+- Dados globais do mercado
+- Lista de criptomoedas
+- Pesquisa por moedas
+- Histórico de preços
+- Gráficos
+- Top Movers
+- Trending Coins
+- Tema responsivo
+- Melhorias de UX/UI
 
 ---
 
 # Aprendizados
 
-Este projeto foi desenvolvido com foco em estudar conceitos de:
+Este projeto tem como foco o estudo de:
 
-- Arquitetura Frontend
-- Componentização
-- Comunicação entre sistemas
-- Integração com APIs REST
-- UX/UI
-- Performance
-- RxJS
+- Angular
 - TypeScript
-- Angular Standalone
-- Engenharia de Software
-
----
-
-# Autor
-
-João Gabriel Jesus Cunha
-
-LinkedIn:
-
-```
-https://linkedin.com/in/seu-linkedin
-```
-
-GitHub:
-
-```
-https://github.com/seu-github
-```
+- Componentização
+- Arquitetura Frontend
+- Consumo de APIs REST
+- RxJS
+- Organização de projetos
+- Desenvolvimento Full Stack
 
 ---
