@@ -1,71 +1,111 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { CryptoService } from '../../services/crypto.service';
+import { forkJoin, catchError, of } from 'rxjs';
+import {
+  CryptoService,
+  GlobalData,
+  TopMovers,
+  TrendingItem,
+} from '../../services/crypto.service';
+
+interface ChartPoint {
+  x: number;
+  y: number;
+}
 
 @Component({
   selector: 'app-dashbord',
   standalone: true,
-  imports: [CommonModule,RouterLink],
+  imports: [CommonModule],
   templateUrl: './dashbord.component.html',
-  styleUrl: './dashbord.component.scss'
+  styleUrl: './dashbord.component.scss',
 })
 export class DashbordComponent implements OnInit {
   private cryptoService = inject(CryptoService);
 
-  // Estados dos nossos 4 dashboards
-  public globalData: any = null;
-  public topMovers: any = null;
-  public trendingCoins: any[] = [];
-  public chartData: any[] = [];
+  public globalData: GlobalData | null = null;
+  public topMovers: TopMovers | null = null;
+  public trendingCoins: TrendingItem[] = [];
+  public linePath = '';
+  public areaPath = '';
+  public chartTrendIsUp = true;
+  public chartStartPrice = 0;
+  public chartEndPrice = 0;
+  public chartChangePercent = 0;
+  public selectedDays = 7;
+
   public loading = true;
+  public loadError = false;
 
   ngOnInit(): void {
     this.loadDashboardData();
   }
 
   private loadDashboardData(): void {
-    this.cryptoService.getGlobalMarketData().subscribe({
-      next: (res) =>{
-        console.log("Resposata" , res)
-        this.globalData = res
-      } ,
-      error: (err) => console.error('Erro ao buscar dados globais:', err)
-    });
+    forkJoin({
+      global: this.cryptoService.getGlobalMarketData().pipe(catchError(() => of(null))),
+      movers: this.cryptoService.getTopMovers('usd', 4).pipe(catchError(() => of(null))),
+      trending: this.cryptoService.getTrendingCoins().pipe(catchError(() => of(null))),
+      chart: this.cryptoService
+        .getHistoryChart('bitcoin', 'usd', this.selectedDays)
+        .pipe(catchError(() => of(null))),
+    }).subscribe(({ global, movers, trending, chart }) => {
+      this.globalData = global;
+      this.topMovers = movers;
+      this.trendingCoins = trending?.coins?.slice(0, 4) ?? [];
 
-    this.cryptoService.getTopMovers('usd', 4).subscribe({
-      next: (res) => this.topMovers = res,
-      error: (err) => console.error('Erro ao buscar movimentações de mercado:', err)
-    });
-
-    this.cryptoService.getTrendingCoins().subscribe({
-      next: (res) => {
-        // Mapeia até 4 itens conforme especificação rígida
-        this.trendingCoins = res?.coins?.slice(0, 4) || [];
-      },
-      error: (err) => console.error('Erro ao buscar tendências:', err)
-    });
-
-    this.cryptoService.getHistoryChart('bitcoin', 'usd', 7).subscribe({
-      next: (res) => {
-        // Mapeia os preços históricos retornados para a montagem visual
-        this.chartData = res?.prices?.slice(-15) || []; // Pega os últimos 15 pontos de variação
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Erro ao buscar histórico do gráfico:', err);
-        this.loading = false;
+      if (chart?.prices?.length) {
+        this.buildChartPaths(chart.prices);
       }
+      this.loadError = !global && !movers && !trending && !chart;
+      this.loading = false;
     });
   }
 
-  // Método auxiliar para normalizar as alturas do minigráfico CSS puro
-  getChartHeight(price: number): number {
-    if (!this.chartData || this.chartData.length === 0) return 0;
-    const pricesOnly = this.chartData.map(p => p[1]);
-    const max = Math.max(...pricesOnly);
-    const min = Math.min(...pricesOnly);
-    if (max === min) return 50;
-    return ((price - min) / (max - min)) * 100;
+  changeChartDays(days: number): void {
+    this.selectedDays = days;
+
+    this.cryptoService
+      .getHistoryChart('bitcoin', 'usd', days)
+      .pipe(catchError(() => of(null)))
+      .subscribe((chart) => {
+        if (chart?.prices?.length) {
+          this.buildChartPaths(chart.prices);
+        }
+      });
+  }
+
+  private buildChartPaths(prices: [number, number][]): void {
+    const values = prices.map((p) => p[1]);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+
+    const points: ChartPoint[] = prices.map(([, price], i) => ({
+      x: prices.length === 1 ? 0 : (i / (prices.length - 1)) * 100,
+      y: 100 - ((price - min) / range) * 82 - 8,
+    }));
+
+    this.linePath =
+      `M${points[0].x},${points[0].y} ` +
+    points.slice(1).map((p) => `L${p.x},${p.y}`).join(' ');
+
+    this.areaPath =
+      `M${points[0].x},100 L${points[0].x},${points[0].y} ` +
+      points.slice(1).map((p) => `L${p.x},${p.y}`).join(' ') +
+    ` L${points[points.length - 1].x},100 Z`;
+
+    this.chartStartPrice = values[0];
+    this.chartEndPrice = values[values.length - 1];
+    this.chartChangePercent = ((this.chartEndPrice - this.chartStartPrice) / this.chartStartPrice) * 100;
+    this.chartTrendIsUp = this.chartChangePercent >= 0;
+  }
+
+  formatCompact(value: number | undefined): string {
+    if (value === undefined || value === null) return '—';
+    return new Intl.NumberFormat('en-US', {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(value);
   }
 }
